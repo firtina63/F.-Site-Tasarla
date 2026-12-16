@@ -1,4 +1,4 @@
-name: SiteAtolyesi APK Derle
+name: Internet Atolyesi v1.0.0 APK
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ jobs:
 
       - name: ZIP Paketini Ac
         run: |
-          python3 -c "import glob, zipfile; z=glob.glob('*.zip')[0]; zipfile.ZipFile(z).extractall('.')"
+          python3 -c "import glob, zipfile; z=glob.glob('InternetAtolyesi*.zip')[0]; zipfile.ZipFile(z).extractall('.')"
 
       - uses: actions/setup-node@v4
         with:
@@ -24,12 +24,18 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Derle ve Android Paketle
-        working-directory: SiteAtolyesi-Mobile
+      - name: Derle, Simgeyi Ekle ve APK Uret
+        working-directory: InternetAtolyesi-Mobile
         run: |
           npm install
           npm run build
           npx cap add android
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "android/app/src/main/res/$dir"
+            cp public/icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
+            cp public/icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+            cp public/icon-512.png "android/app/src/main/res/$dir/ic_launcher_foreground.png"
+          done
           npx cap sync android
           cd android
           chmod +x gradlew
@@ -38,6 +44,5 @@ jobs:
       - name: APK Dosyasini Hazirla
         uses: actions/upload-artifact@v4
         with:
-          name: SiteAtolyesi-Faz2-APK
-          path: SiteAtolyesi-Mobile/android/app/build/outputs/apk/debug/app-debug.apk
-          
+          name: InternetAtolyesi-v1.0.0-APK
+          path: InternetAtolyesi-Mobile/android/app/build/outputs/apk/debug/app-debug.apk
