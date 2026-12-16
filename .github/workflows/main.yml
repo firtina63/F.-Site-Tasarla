@@ -1,4 +1,4 @@
-name: Internet Atolyesi v1.0.0 APK
+name: Internet Atolyesi APK Derle
 
 on:
   workflow_dispatch:
@@ -24,19 +24,14 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Derle, Simgeyi Ekle ve APK Uret
+      - name: Derle, Kalici Imza ve Surumu Uygula
         working-directory: InternetAtolyesi-Mobile
         run: |
           npm install
           npm run build
           npx cap add android
-          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-            mkdir -p "android/app/src/main/res/$dir"
-            cp public/icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
-            cp public/icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
-            cp public/icon-512.png "android/app/src/main/res/$dir/ic_launcher_foreground.png"
-          done
           npx cap sync android
+          node scripts/configure-android-build.mjs
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -44,5 +39,5 @@ jobs:
       - name: APK Dosyasini Hazirla
         uses: actions/upload-artifact@v4
         with:
-          name: InternetAtolyesi-v1.0.0-APK
+          name: InternetAtolyesi-v1.2.0-APK
           path: InternetAtolyesi-Mobile/android/app/build/outputs/apk/debug/app-debug.apk
